@@ -1,0 +1,256 @@
+
+---
+
+### Questão 1:
+Monitore os logs do pod **foo** e:
+- Extraia as linhas de log correspondentes ao erro **unable-to-access-website**.
+- Escreva-as no arquivo **/opt/KULM00201/foo**.
+
+**Resposta:**
+
+kubectl logs foo | grep 'unable-to-access-website' > /opt/KULM00201/foo
+
+
+**Explicação:**
+Esse comando captura as linhas de erro específicas e as grava no arquivo desejado.
+
+---
+
+### Questão 2:
+Liste todos os volumes persistentes ordenados por capacidade, salvando a saída completa do **kubectl** em:
+- **/opt/KUCC00102/volume_list**.
+- Utilize apenas a funcionalidade de ordenação do **kubectl** sem manipulação adicional.
+
+**Resposta:**
+
+kubectl get pv --sort-by=.spec.capacity.storage -o yaml > /opt/KUCC00102/volume_list
+
+
+**Explicação:**
+O comando lista os volumes persistentes ordenados pela capacidade, sem manipular manualmente a saída.
+
+---
+
+### Questão 3:
+Garanta que uma única instância do pod **nginx** esteja em execução em cada nó do cluster Kubernetes, onde **nginx** também representa o nome da imagem que deve ser usada.
+- Não sobrescreva nenhum **taint** existente.
+- Use um **DaemonSet** para completar essa tarefa, nomeando-o como **ds-kusc00201**.
+
+**Resposta:**
+
+kubectl create daemonset ds-kusc00201 --image=nginx --dry-run=client -o yaml > ds-kusc00201.yaml
+kubectl apply -f ds-kusc00201.yaml
+
+
+**Explicação:**
+O **DaemonSet** garante que o pod nginx será executado em todos os nós do cluster sem modificar os taints existentes.
+
+---
+
+### Questão 4:
+Realize as seguintes tarefas:
+- Adicione um **init container** ao pod **hungry-bear** (definido no arquivo de especificação **/opt/KUCC00108/pod-spec-KUCC00108.yaml**).
+- O **init container** deve criar um arquivo vazio chamado **/workdir/calm.txt**.
+- Se **/workdir/calm.txt** não for detectado, o pod deve ser encerrado.
+- Após atualizar o arquivo de especificação com a definição do **init container**, o pod deve ser criado.
+
+**Resposta:**
+yaml
+initContainers:
+- name: init-file-creator
+  image: busybox
+  command: ["sh", "-c", "touch /workdir/calm.txt"]
+
+
+**Explicação:**
+O init container cria o arquivo necessário antes de iniciar o contêiner principal.
+
+---
+
+### Questão 5:
+Crie um pod chamado **kucc8** contendo um único contêiner para cada uma das seguintes imagens (podendo haver entre 1 e 4 imagens especificadas):
+- **nginx**
+- **redis**
+- **memcached**
+
+**Resposta:**
+yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kucc8
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+  - name: redis
+    image: redis
+  - name: memcached
+    image: memcached
+
+
+**Explicação:**
+O pod contém três contêineres diferentes, cada um rodando uma imagem específica.
+
+
+
+#### Questão 1:
+Implante um pod chamado **nginx-pod** usando a imagem **nginx:alpine**.
+
+**Solução:**
+
+kubectl run nginx-pod --image=nginx:alpine
+
+
+---
+
+#### Questão 2:
+Implante um pod de mensagens usando a imagem **redis:alpine** com os rótulos definidos como **tier=msg**.
+
+**Solução:**
+
+kubectl run messaging-pod --image=redis:alpine --labels=tier=msg
+
+
+---
+
+#### Questão 3:
+Crie um namespace chamado **apx-x9984574**.
+
+**Solução:**
+
+kubectl create namespace apx-x9984574
+
+
+---
+
+#### Questão 4:
+Obtenha a lista de nós em formato JSON e armazene-a em **/opt/outputs/nodes-z3444kd9.json**.
+
+**Solução:**
+
+kubectl get nodes -o json > /opt/outputs/nodes-z3444kd9.json
+
+
+---
+
+#### Questão 5:
+Crie um serviço **messaging-service** para expor o aplicativo de mensagens dentro do cluster na porta **6379**.
+
+**Solução:**
+
+kubectl expose pod messaging-pod --name=messaging-service --port=6379
+
+
+---
+
+#### Questão 6:
+Crie um deployment chamado **hr-web-app** usando a imagem **kodekloud/webapp-color** com **2 réplicas**.
+
+**Solução:**
+
+kubectl create deployment hr-web-app --image=kodekloud/webapp-color --replicas=2
+
+
+---
+
+#### Questão 7:
+Crie um pod estático chamado **static-busybox** no nó **controlplane**, usando a imagem **busybox** e o comando **sleep 1000**.
+
+**Solução:**
+
+kubectl run static-busybox --image=busybox --command -- sleep 1000
+
+
+---
+
+#### Questão 8:
+Crie um pod no namespace **finance** chamado **temp-bus** com a imagem **redis:alpine**.
+
+**Solução:**
+
+kubectl run temp-bus --image=redis:alpine --namespace=finance --restart=Never
+
+
+---
+
+#### Questão 9:
+Uma nova aplicação chamada **orange** foi implantada. Há algo errado com ela. Identifique e corrija o problema.
+
+---
+
+#### Questão 10:
+Exponha o **hr-web-app** como um serviço chamado **hr-web-app-service** na porta **30082** nos nós do cluster.
+A aplicação web escuta na porta **8080**.
+
+**Solução:**
+
+kubectl expose deployment hr-web-app --type=NodePort --port=8080 --name=hr-web-app-service --dry-run=client -o yaml > hr-web-app-service.yaml
+
+No arquivo gerado, adicione **nodePort: 30082** sob a seção **ports** e crie o serviço.
+
+---
+
+#### Questão 11:
+Use uma consulta **JSON PATH** para recuperar os **osImages** de todos os nós e armazene em **/opt/outputs/nodes_os_x43kj56.txt**.
+
+**Solução:**
+
+kubectl get nodes -o jsonpath='{.items[*].status.nodeInfo.osImage}' > /opt/outputs/nodes_os_x43kj56.txt
+
+
+---
+
+#### Questão 12:
+Crie um **Persistent Volume** com as especificações fornecidas.
+
+---
+
+#### Questão 13:
+Crie um **service account** chamado **pvviewer**. Conceda a este service account acesso para listar todos os **PersistentVolumes** no cluster criando um **ClusterRole** chamado **pvviewer-role** e um **ClusterRoleBinding** chamado **pvviewer-role-binding**.
+Depois, crie um pod chamado **pvviewer** com a imagem **redis** e **serviceAccount: pvviewer** no namespace **default**.
+
+**Solução:**
+
+kubectl create serviceaccount pvviewer
+kubectl create clusterrole pvviewer-role --resource=persistentvolumes --verb=list
+kubectl create clusterrolebinding pvviewer-role-binding --clusterrole=pvviewer-role --serviceaccount=default:pvviewer
+
+
+---
+
+#### Questão 14:
+Liste os **InternalIP** de todos os nós do cluster. Salve o resultado em **/root/CKA/node_ips**.
+
+**Solução:**
+
+kubectl get nodes -o jsonpath='{.items[*].status.addresses[?(@.type=="InternalIP")].address}' > /root/CKA/node_ips
+
+
+---
+
+#### Questão 15:
+Crie um **pod multi-pod** com dois contêineres:
+- Contêiner 1: **alpha**, imagem: **nginx**.
+- Contêiner 2: **beta**, imagem: **busybox**, comando **sleep 4800**.
+
+**Solução:**
+yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi-pod
+spec:
+  containers:
+  - image: nginx
+    name: alpha
+    env:
+    - name: name
+      value: alpha
+  - image: busybox
+    name: beta
+    command: ["sleep", "4800"]
+    env:
+    - name: name
+      value: beta
+
